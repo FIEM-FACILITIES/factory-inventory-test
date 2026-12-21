@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Διαχείριση - Admin</title>
+    <script src="./chart.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"></script>
+    <script src="./qr.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+"></script>
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+    <div class="test-banner" role="status">Περιβάλλον ελέγχου · Η έκδοση χρειάζεται έγκριση</div>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Είσοδος Διαχειριστή</h2>
+            <div id="login-error" role="alert" class="error-msg">Λάθος Email ή Κωδικός</div>
+            <input type="email" id="login-email" aria-label="Email" autocomplete="off" class="login-input" placeholder="Email (πχ. admin@...)">
+            <input type="password" id="login-password" aria-label="Κωδικός" autocomplete="off" class="login-input" placeholder="Κωδικός">
+            <button id="login-btn" class="login-btn">Σύνδεση</button>
+        </div>
+        <div class="creator-credit">👨‍💻 Made by Fotis Vasilopoulos</div>
+    </div>
+
+    <div id="main-app">
+        <div class="header-container">
+            <div data-layout="layout-1">
+                <button id="low-stock-btn" data-layout="layout-2">⚠️ Είδη σε Έλλειψη</button>
+                <button id="order-list-btn" data-layout="layout-3">🛒 Λίστα Παραγγελιών</button>
+                <button id="totals-btn" data-layout="layout-4">📊 Αναφορά Παραλαβών</button>
+                <button id="toggle-add-panel-btn" data-layout="layout-5">➕ Προσθήκη Νέου Προϊόντος</button>
+            </div>
+            <h1 id="dashboard-title" data-layout="layout-6" title="Επιστροφή στην αρχική κατάσταση">Πίνακας Ελέγχου</h1>
+            <div data-layout="layout-7">
+                <button id="backup-banner" title="Εξαγωγή JSON">💾 Backup</button>
+                <button id="logout-btn" class="logout-btn">Αποσύνδεση</button>
+            </div>
+        </div>
+
+        <div class="admin-search-wrapper">
+            <div class="search-row">
+                <input type="text" id="admin-search-input" class="admin-search-input" placeholder="🔍 Αναζήτηση (Προϊόν, Προμηθευτής, Κατηγορία, Κωδικός)...">
+                <button id="admin-scan-btn" class="scan-btn" title="Σκανάρισμα Barcode με κάμερα">📷</button>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="admin-panel" data-layout="layout-8">
+            <div class="input-group"><input type="text" id="new-name" placeholder="Όνομα είδους"></div>
+            <div class="input-group"><input type="text" id="new-code" placeholder="Κωδικός / Barcode"></div>
+            <div class="input-group"><input type="url" id="new-image" placeholder="Link Εικόνας (Προαιρετικό)"></div>
+            
+            <datalist id="supplier-list"></datalist>
+            <div class="input-group"><input type="text" id="new-supplier" list="supplier-list" placeholder="1ος Προμηθευτής"></div>
+            <div class="input-group"><input type="text" id="new-supplier2" list="supplier-list" placeholder="2ος Προμηθευτής"></div>
+
+            <div class="input-group"><input type="text" id="new-stock" placeholder="Αρχική Ποσ." inputmode="numeric" pattern="[0-9]*"></div>
+            
+            <datalist id="unit-list"></datalist>
+            <div class="input-group">
+                <input type="text" id="new-unit" list="unit-list" placeholder="Μονάδα (π.χ. τμχ, Κούτες)">
+            </div>
+            
+            <div class="input-group"><input type="text" id="new-box-multiplier" placeholder="Τμχ/Πακέτα ανά Κούτα" inputmode="numeric" pattern="[0-9]*"></div>
+
+            <div class="input-group"><input type="text" id="new-min-stock" placeholder="Όριο Έλλειψης (πχ 5)" inputmode="numeric" pattern="[0-9]*"></div>
+
+            <div class="input-group"><select id="new-category"><option value="cleaning">Καθαριστικά</option><option value="electrical">Ηλεκτρολογικά</option></select></div>
+            <div class="input-group" id="group-cleaning-wrapper">
+                <select id="subcategory-cleaning"><option value="" disabled selected>Επιλέξτε Ομάδα</option><option value="__NEW__">--- Νέα Ομάδα ---</option></select>
+                <input type="text" id="new-cleaning-text" placeholder="Όνομα νέας ομάδας" data-layout="layout-9">
+            </div>
+            <div class="input-group" id="group-electrical-wrapper" data-layout="layout-8">
+                <select id="subcategory-electrical"><option value="" disabled selected>Επιλέξτε Ομάδα</option><option value="__NEW__">--- Νέα Ομάδα ---</option></select>
+                <input type="text" id="new-electrical-text" placeholder="Όνομα νέας ομάδας" data-layout="layout-9">
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="new-childcategory" list="child-list" placeholder="1η Υποκατηγορία (πχ. Βούρτσες)">
+                <datalist id="child-list"></datalist>
+            </div>
+            <div class="input-group">
+                <input type="text" id="new-subchildcategory" list="subchild-list" placeholder="2η Υποκατηγορία (πχ. Small)">
+                <datalist id="subchild-list"></datalist>
+            </div>
+            
+            <button class="btn-add" id="add-item-btn">Καταχώρηση</button>
+        </div>
+
+        <div class="columns-wrapper">
+            <details id="main-cleaning">
+                <summary class="main-summary">Καθαριστικά</summary>
+                <div id="cleaning-container" class="inventory-section"></div>
+            </details>
+            <div class="divider"></div>
+            <details id="main-electrical">
+                <summary class="main-summary">Ηλεκτρολογικά</summary>
+                <div id="electrical-container" class="inventory-section"></div>
+            </details>
+        </div>
+
+        <div class="admin-sections-wrapper">
+            <div class="section-box">
+                <h2 data-layout="layout-10">
+                    📊 Κατανάλωση ανά Προϊόν (30 Ημέρες)
+                </h2>
+                <div data-layout="layout-11">
+                    <canvas id="consumption-chart"></canvas>
+                </div>
+                <div id="consumption-chart-empty" data-layout="layout-12">Δεν υπάρχουν κινήσεις τις τελευταίες 30 ημέρες.</div>
+            </div>
+
+            <div class="section-box">
+                <h2 data-layout="layout-13">
+                    <span>📥 Ιστορικό Παραλαβών</span>
+                    <button id="clear-receipts-btn" data-layout="layout-14">Απαλοιφή</button>
+                </h2>
+                <div class="history-box" id="receipts-container">
+                    <div data-layout="layout-15">Φόρτωση παραλαβών...</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h2 data-layout="layout-16">
+                    <span>👥 Διαχείριση Εργαζομένων <span id="worker-count" data-layout="layout-17">(0)</span></span>
+                </h2>
+                <div data-layout="layout-18">
+                    <input type="text" id="worker-input-name" placeholder="Όνομα νέου εργαζομένου" data-layout="layout-19">
+                    <button class="btn-add" id="add-worker-btn" data-layout="layout-20">Προσθήκη</button>
+                </div>
+                <div class="workers-list" id="workers-list-container">
+                    <div data-layout="layout-21">Φόρτωση εργαζομένων...</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h2 data-layout="layout-22">
+                    <span>📋 Ιστορικό Κινήσεων (Όλες)</span>
+                    <div>
+                        <button id="export-csv-btn" data-layout="layout-23">📥 Excel</button>
+                        <button id="clear-history-btn" data-layout="layout-14">Απαλοιφή</button>
+                    </div>
+                </h2>
+                <div data-layout="layout-24">
+                    <button class="dest-filter-btn active" data-dest="all" data-layout="layout-25">Όλα</button>
+                    <button class="dest-filter-btn" data-dest="Έδρα" data-layout="layout-26">🏢 Έδρα</button>
+                    <button class="dest-filter-btn" data-dest="Μεσολόγγι" data-layout="layout-26">🚚 Μεσολόγγι</button>
+                </div>
+                <p class="audit-note">Στο κοινόχρηστο Tablet η επιλογή ονόματος δεν επιβεβαιώνει την ταυτότητα του εργαζομένου.</p>
+                <div class="history-box" id="history-container">
+                    <div data-layout="layout-15">Φόρτωση ιστορικού...</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h2 data-layout="layout-13">
+                    <span>🔁 Αλλαγές / Επιστροφές</span>
+                    <button id="clear-changes-btn" data-layout="layout-14">Απαλοιφή</button>
+                </h2>
+                <div class="history-box" id="changes-container">
+                    <div data-layout="layout-15">Φόρτωση...</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h2 data-layout="layout-27">
+                    <span>↩️ Αναιρέσεις</span>
+                    <button id="clear-undos-btn" data-layout="layout-14">Απαλοιφή</button>
+                </h2>
+                <div data-layout="layout-28">Κάθε φορά που ένας εργαζόμενος αναιρεί μια κίνηση, φαίνεται εδώ ποιος το έκανε και πότε.</div>
+                <div class="history-box" id="undos-container" data-layout="layout-29">
+                    <div data-layout="layout-15">Φόρτωση...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div data-layout="layout-30">
+            <button id="restore-btn" data-layout="layout-31">Έλεγχος αρχείου backup</button>
+            <input type="file" id="restore-file" accept=".json,application/json" data-layout="layout-32">
+        </div>
+        <div class="creator-credit">👨‍💻 Made by Fotis Vasilopoulos</div>
+    </div>
+
+    <!-- ΑΝΑΝΕΩΜΕΝΟ MODAL ΠΑΡΑΓΓΕΛΙΩΝ -->
+    <div id="totals-modal">
+        <div class="order-content">
+            <div class="tot-head">
+                <h2>📊 Αναφορά Παραλαβών</h2>
+                <button id="close-totals-btn" class="btn-close-modal">✕ Κλείσιμο</button>
+            </div>
+            <div class="tot-toolbar">
+                <select id="tot-period"></select>
+                <span class="tot-custom" id="tot-custom"><input type="date" id="tot-dfrom"> – <input type="date" id="tot-dto"></span>
+                <input type="text" id="tot-search" placeholder="🔍 Αναζήτηση προϊόντος...">
+                <button class="tot-btn" id="tot-adv-btn">⚙️ Φίλτρα</button>
+            </div>
+            <div class="tot-adv" id="tot-adv">
+                <label>Κατηγορία<select id="tot-cat"></select></label>
+                <label>Παραλήπτης<select id="tot-by"></select></label>
+                <label>Πηγή<select id="tot-src"><option value="">Όλες</option><option value="tablet">Tablet (εργαζόμενος)</option><option value="admin">Admin</option></select></label>
+                <button class="tot-link" id="tot-reset">✕ Καθαρισμός όλων των φίλτρων</button>
+            </div>
+            <div class="tot-summary" id="tot-stats"></div>
+            <div class="tot-fl" id="tot-fl"></div>
+            <div class="tot-bar-top">
+                <div class="tot-tabs" id="tot-tabs"><button class="active" data-v="prod">📦 Ανά προϊόν</button><button data-v="log">🧾 Αναλυτικά</button></div>
+                <div class="tot-actions">
+                    <select id="tot-sort"></select>
+                    <button class="tot-btn" id="tot-dir" title="Αλλαγή σειράς">↓ Φθίνουσα</button>
+                    <button class="csv" id="totals-csv-btn">⬇️ Excel</button>
+                </div>
+            </div>
+            <div id="totals-container"></div>
+        </div>
+    </div>
+
+    <div id="order-modal">
+        <div class="order-content">
+            <button id="close-order-btn" class="btn-close-modal">✕ Κλείσιμο</button>
+            <h2 data-layout="layout-33">Λίστα Παραγγελιών ανά Προμηθευτή</h2>
+            <div id="order-list-container"></div>
+        </div>
+    </div>
+
+    <!-- MODAL ΕΙΚΟΝΑΣ -->
+    <div id="scan-modal">
+        <h2 data-layout="layout-34">Σκανάρισμα Barcode</h2>
+        <div id="scan-reader-box"><div id="scan-reader"></div></div>
+        <button id="scan-close-btn" class="btn-close-image">Ακύρωση</button>
+    </div>
+
+    <div id="image-modal">
+        <img id="enlarged-img" src="" alt="Προϊόν">
+        <button id="close-image-btn" class="btn-close-image">Κλείσιμο</button>
+    </div>
+    <script src="./config.js" integrity="sha384-vjqZe57OBPFuv9/UtsWf9jXzC1u1whlmJXa8op7X07TYGfcbZbmkTmPqh//Dbqdl"></script>
+    <script type="module" src="./admin.js" integrity="sha384-Am6Mhvkv3HaCXiArOKHenQM8JvPeq7EC0hsZ1v0itLJpj/Sv+Rfcv1atPjFHG7BL"></script>
+</body>
+</html>

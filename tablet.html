@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Αποθήκη - Tablet</title>
+    <script src="./qr.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+"></script>
+    <link rel="stylesheet" href="./tablet.css">
+</head>
+<body>
+    <div class="test-banner" role="status">Περιβάλλον ελέγχου · Η έκδοση χρειάζεται έγκριση</div>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Είσοδος στο Tablet</h2>
+            <div id="login-error" role="alert" class="error-msg">Λάθος Email ή Κωδικός</div>
+            <input type="email" id="login-email" aria-label="Email" autocomplete="off" class="login-input" placeholder="Email (πχ. tablet@...)">
+            <input type="password" id="login-password" aria-label="Κωδικός" autocomplete="off" class="login-input" placeholder="Κωδικός">
+            <button id="login-btn" class="login-btn">Σύνδεση</button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <div class="header-container">
+            <div></div>
+            <h1>Διαχείριση Υλικών Αποθήκης</h1>
+            <button type="button" class="logout-btn" id="logout-btn">Αποσύνδεση</button>
+        </div>
+        
+        <div class="top-actions">
+            <div class="worker-bar">
+                <div class="worker-inner">
+                    <label for="worker-name">👤 Εργαζόμενος:</label>
+                    <select id="worker-name" class="worker-select">
+                        <option value="" disabled selected>-- Επιλέξτε Όνομα --</option>
+                    </select>
+                </div>
+
+                <div data-layout="layout-1">
+                    <label for="destination-select" data-layout="layout-2">📍 Προορισμός:</label>
+                    <select id="destination-select" data-layout="layout-3">
+                        <option value="Έδρα" selected>Έδρα</option>
+                        <option value="Μεσολόγγι">Μεσολόγγι</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="tool-buttons">
+                <button id="search-toggle-btn" class="search-toggle-btn" title="Αναζήτηση">🔍</button>
+                <button id="camera-btn" class="search-toggle-btn" data-layout="layout-4" title="Σκανάρισμα Barcode">📷</button>
+                <button id="receive-toggle-btn" class="search-toggle-btn labeled" title="Παραλαβή εμπορεύματος"><span data-layout="layout-4">📥</span><span>Παραλαβή</span></button>
+                <button id="undo-open-btn" class="search-toggle-btn labeled" title="Αναίρεση κίνησης"><span data-layout="layout-4">↩️</span><span>Λάθος κίνηση;</span></button>
+            </div>
+        </div>
+
+        <div id="receive-banner">
+            <span>📥 ΛΕΙΤΟΥΡΓΙΑ ΠΑΡΑΛΑΒΗΣ — οι ποσότητες που πατάτε θα ΠΡΟΣΤΕΘΟΥΝ στην αποθήκη</span>
+            <button id="receive-exit-btn">Έξοδος</button>
+        </div>
+
+        <div id="search-box-wrapper" class="search-box-wrapper">
+            <input type="text" id="search-input" class="search-input" placeholder="Αναζήτηση είδους ή κωδικού...">
+        </div>
+
+        <div id="loading-msg" class="loading">Φόρτωση δεδομένων...</div>
+
+        <div class="columns-wrapper">
+            <details id="main-cleaning">
+                <summary class="main-summary cleaning-header">Καθαριστικά</summary>
+                <div id="cleaning-container" class="inventory-section"></div>
+            </details>
+            <div class="divider"></div>
+            <details id="main-electrical">
+                <summary class="main-summary electrical-header">Ηλεκτρολογικά</summary>
+                <div id="electrical-container" class="inventory-section"></div>
+            </details>
+        </div>
+    </div>
+
+    <div id="barcode-modal">
+        <h2 data-layout="layout-5">Σκανάρισμα Barcode</h2>
+        <div id="reader-container">
+            <div id="reader"></div>
+        </div>
+        <button id="close-camera-btn" class="btn-close-cam">Ακύρωση</button>
+    </div>
+
+    <div id="image-modal">
+        <img id="enlarged-img" src="" alt="Προϊόν">
+        <button id="close-image-btn" class="btn-close-image">Κλείσιμο</button>
+    </div>
+
+    <div id="undo-modal">
+        <div class="undo-box">
+            <h2>↩️ Αναίρεση κίνησης</h2>
+            <div class="undo-sub">Ζητήστε από τον διαχειριστή να ελέγξει την κίνηση. Πείτε του το είδος, την ποσότητα και την ώρα. Η αναίρεση γίνεται στο Admin.</div>
+            <button id="undo-close-btn" class="btn-close-cam" data-layout="layout-6">Κλείσιμο</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Επιτυχής Αφαίρεση!</div>
+    <div class="creator-credit">👨‍💻 Made by Fotis Vasilopoulos</div>
+    <script src="./config.js" integrity="sha384-vjqZe57OBPFuv9/UtsWf9jXzC1u1whlmJXa8op7X07TYGfcbZbmkTmPqh//Dbqdl"></script>
+    <script type="module" src="./tablet.js" integrity="sha384-oUcnILT7sxfxbLttN8gnTLba6mJEV41n/GbME9eS7N7eKhQSOhFlIHYgWsqo5NeN"></script>
+</body>
+</html>
