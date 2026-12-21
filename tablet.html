@@ -95,7 +95,10 @@
     <div id="undo-modal">
         <div class="undo-box">
             <h2>↩️ Αναίρεση κίνησης</h2>
-            <div class="undo-sub">Ζητήστε από τον διαχειριστή να ελέγξει την κίνηση. Πείτε του το είδος, την ποσότητα και την ώρα. Η αναίρεση γίνεται στο Admin.</div>
+            <div class="undo-sub" id="undo-help">Επιλέξτε το όνομά σας. Μπορείτε να αναιρέσετε πρόσφατες κινήσεις έως 5 λεπτά. Για παλιότερη κίνηση απευθυνθείτε στον διαχειριστή.</div>
+            <label for="undo-worker">Εργαζόμενος</label>
+            <select id="undo-worker" class="worker-select"></select>
+            <div id="undo-list" aria-live="polite"></div>
             <button id="undo-close-btn" class="btn-close-cam" data-layout="layout-6">Κλείσιμο</button>
         </div>
     </div>
@@ -103,6 +106,6 @@
     <div id="toast" class="toast">Επιτυχής Αφαίρεση!</div>
     <div class="creator-credit">👨‍💻 Made by Fotis Vasilopoulos</div>
     <script src="./config.js" integrity="sha384-vjqZe57OBPFuv9/UtsWf9jXzC1u1whlmJXa8op7X07TYGfcbZbmkTmPqh//Dbqdl"></script>
-    <script type="module" src="./tablet.js" integrity="sha384-oUcnILT7sxfxbLttN8gnTLba6mJEV41n/GbME9eS7N7eKhQSOhFlIHYgWsqo5NeN"></script>
+    <script type="module" src="./tablet.js" integrity="sha384-crYQPJ/3+QipiXESoEU6CzplLcUoDQJZDFJ53PU2+5tbUtx3+syrBabW2Eh9oV/V"></script>
 </body>
 </html>

@@ -172,3 +172,9 @@
 .destination.away {background:#1e3a5f;color:#38bdf8;}
 button:disabled {opacity:.72;cursor:default;}
 :focus-visible {outline:3px solid #d97706; outline-offset:3px;}
+
+.undo-row-main {font-size:17px;}
+.undo-row-sub {font-size:14px;}
+.undo-row-btn {font-size:16px;padding:14px 18px;background:#a74412;min-height:48px;}
+.undo-box .worker-select {font-size:18px;min-height:48px;margin-top:8px;}
+.undo-sub {font-size:16px;color:#475569;}
