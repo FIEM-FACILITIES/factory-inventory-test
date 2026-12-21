@@ -178,3 +178,6 @@ button:disabled {opacity:.72;cursor:default;}
 .undo-row-btn {font-size:16px;padding:14px 18px;background:#a74412;min-height:48px;}
 .undo-box .worker-select {font-size:18px;min-height:48px;margin-top:8px;}
 .undo-sub {font-size:16px;color:#475569;}
+
+.device-status {background:#fff3cd;color:#653c00;border-radius:8px;padding:12px;font-size:16px;font-weight:600;}
+.device-status[hidden] {display:none;}
